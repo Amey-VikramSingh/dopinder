@@ -70,10 +70,12 @@ the coding coach (Telegram bot, daily schedules, usage numbers pushed to the `us
 front-desk demo as a public chat page. On a public server, chat is open to anyone (with per-conversation
 limits) while workflows, runs and approvals are locked. See `Dockerfile`, `fly.toml` and `deploy/entrypoint.sh`.
 
+On Windows, `deploy-fly.bat` does all of it in one go (it skips steps already done). By hand:
+
 ```
 fly launch --copy-config --no-deploy
 fly volumes create dopinder_data --size 1 --region bom
-fly secrets set GEMINI_API_KEY=... CODING_COACH_BOT_TOKEN=... GITHUB_PUSH_TOKEN=...
+fly secrets set GEMINI_API_KEY=... CODING_COACH_BOT_TOKEN=... GITHUB_PUSH_TOKEN=... --stage
 fly deploy --ha=false
 ```
 

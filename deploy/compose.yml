@@ -1,0 +1,30 @@
+# Used by deploy/oracle-setup.sh on a plain Linux server.
+# "app" runs the coach and the public demo; "caddy" puts HTTPS in front of it.
+services:
+  app:
+    build: ..
+    restart: always
+    env_file: ../.env
+    environment:
+      TZ: Asia/Kolkata
+      USAGE_REPO: https://github.com/Amey-VikramSingh/dopinder.git
+      GIT_AUTHOR_NAME: Amey-VikramSingh
+      GIT_AUTHOR_EMAIL: ameyvikramsinghbisen@gmail.com
+      GIT_COMMITTER_NAME: Amey-VikramSingh
+      GIT_COMMITTER_EMAIL: ameyvikramsinghbisen@gmail.com
+    volumes:
+      - data:/data
+  caddy:
+    image: caddy:2
+    restart: always
+    command: caddy reverse-proxy --from ${DOMAIN} --to app:8080
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy:/data
+    depends_on:
+      - app
+volumes:
+  data:
+  caddy:

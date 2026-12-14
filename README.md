@@ -4,7 +4,6 @@
 [![problems solved](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FAmey-VikramSingh%2Fdopinder%2Fusage%2Fusage%2Fproblems-solved.json)](#agents-built-on-it)
 ![tests](https://img.shields.io/badge/tests-203%20passing-brightgreen)
 
-**Live demo:** [dopinder-amey.fly.dev](https://dopinder-amey.fly.dev): chat with the coaching-institute front desk (demo data).
 
 A multi-agent engine in Rust, and the AI assistants built on it. Agents are
 defined in config files, call tools, remember context, follow guardrails and
@@ -65,19 +64,19 @@ cargo test --workspace
 
 ## Hosting
 
-It runs on one small [Fly.io](https://fly.io) machine (shared CPU, 256 MB, Mumbai) with a 1 GB volume:
-the coding coach (Telegram bot, daily schedules, usage numbers pushed to the `usage` branch) and the
-front-desk demo as a public chat page. On a public server, chat is open to anyone (with per-conversation
-limits) while workflows, runs and approvals are locked. See `Dockerfile`, `fly.toml` and `deploy/entrypoint.sh`.
+It runs on an Oracle Cloud Always Free VM (Arm, Ubuntu) with Docker: the coding coach (Telegram bot,
+daily schedules, usage numbers pushed to the `usage` branch) and the front-desk demo as a public chat
+page, with Caddy in front for HTTPS. On a public server, chat is open to anyone (with per-conversation
+limits) while workflows, runs and approvals are locked. See `Dockerfile`, `deploy/compose.yml` and
+`deploy/entrypoint.sh`.
 
-On Windows, `deploy-fly.bat` does all of it in one go (it skips steps already done). By hand:
+On a fresh Ubuntu server, one command sets it up (run it again to update):
 
 ```
-fly launch --copy-config --no-deploy
-fly volumes create dopinder_data --size 1 --region bom
-fly secrets set GEMINI_API_KEY=... CODING_COACH_BOT_TOKEN=... GITHUB_PUSH_TOKEN=... --stage
-fly deploy --ha=false
+curl -fsSL https://raw.githubusercontent.com/Amey-VikramSingh/dopinder/master/deploy/oracle-setup.sh | bash
 ```
+
+It also runs on Fly.io as is (`fly.toml`, or `deploy-fly.bat` on Windows).
 
 What was built when: [CHANGELOG.md](CHANGELOG.md).
 

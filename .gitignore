@@ -8,3 +8,4 @@ rustup-err.txt
 /output
 /clients
 /personal
+.env

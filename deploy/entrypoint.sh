@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Starts the coach (if its bot token is set) and the public front-desk demo.
-# If either stops, the machine exits so Fly restarts it.
+# If either stops, the container exits so it gets restarted.
 set -u
 DATA="${DATA_DIR:-/data}"
 mkdir -p "$DATA" && cd "$DATA" || exit 1
@@ -30,5 +30,5 @@ agentkit serve -p desk --host 0.0.0.0 --port 8080 --public-chat &
 pids+=($!)
 
 wait -n "${pids[@]}"
-echo "a server stopped; exiting so the machine restarts"
+echo "a server stopped; exiting so it gets restarted"
 exit 1

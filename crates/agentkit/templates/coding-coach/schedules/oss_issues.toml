@@ -1,0 +1,4 @@
+description = "Today's open-source issue"
+workflow = "oss_issues"
+at = "18:00"
+per_user = true

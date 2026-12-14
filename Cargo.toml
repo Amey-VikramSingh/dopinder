@@ -1,0 +1,56 @@
+# Dopinder workspace
+#
+# A Cargo workspace is like a pnpm/npm monorepo: one lockfile, one `target/`
+# build folder, many crates. The engine crates know nothing about Dopinder,
+# so the same engine can power other agents later.
+#
+#   crates/engine-core   agent loop, traits (Brain, Tool, Confirmer), safety
+#   crates/engine-brain  LLM providers (Ollama now, cloud in Phase 2)
+#   crates/engine-tools  the first set of tools (files, apps, web, notes, ...)
+#   crates/engine-flow   agents + workflows from config files (client agents)
+#   crates/engine-channels  HTTP API, demo chat page, Telegram bot
+#   crates/agentkit      CLI for client projects
+#   crates/dopinder      the app: config + CLI on top of the engine
+
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+
+# Shared dependency versions. Each crate opts in with `name.workspace = true`.
+[workspace.dependencies]
+engine-core = { path = "crates/engine-core" }
+engine-brain = { path = "crates/engine-brain" }
+engine-tools = { path = "crates/engine-tools" }
+engine-docs = { path = "crates/engine-docs" }
+engine-flow = { path = "crates/engine-flow" }
+engine-channels = { path = "crates/engine-channels" }
+
+anyhow = "1"
+async-trait = "0.1"
+axum = "0.8"
+chrono = "0.4"
+colored = "2"
+dirs = "5"
+reqwest = { version = "0.12", features = ["json"] }
+scraper = "0.20"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+tower = { version = "0.5", features = ["util"] }
+toml = "0.8"
+tracing = "0.1"
+tracing-appender = "0.2"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+url = "2"
+walkdir = "2"
+
+[profile.release]
+lto = "thin"
+strip = true

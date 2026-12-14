@@ -1,0 +1,91 @@
+# Dopinder configuration
+#
+# Dopinder looks for its config in this order:
+#   1. the path given with --config
+#   2. dopinder.toml in the folder you run it from
+#   3. %APPDATA%\Dopinder\dopinder.toml (created from this template on first run)
+#
+# Every setting is optional. Delete a line to use the default.
+
+[agent]
+name = "Dopinder"
+# How many times the model may call tools before it must answer.
+max_steps = 8
+# Messages remembered between turns (older ones are dropped).
+max_history_messages = 40
+# Seconds a single tool may run.
+tool_timeout_secs = 60
+# Longer tool output is cut before the model sees it.
+max_tool_output_chars = 12000
+# Uncomment to replace the built-in personality and rules:
+# persona = """
+# You are Dopinder, ...
+# """
+
+[brain]
+# Which model answers:
+#   "ollama"  a free local model on this PC (needs the Ollama app)
+#   "claude"  Anthropic's Claude over the internet (needs an API key, costs money)
+provider = "ollama"
+# Seconds to wait for an answer (local models are slow on CPU-only machines).
+request_timeout_secs = 300
+
+[brain.ollama]
+# Any model from `ollama list` that supports tool calling.
+# Good choices: qwen2.5:7b, llama3.1:8b, qwen2.5:14b (needs more RAM/VRAM).
+model = "qwen2.5:7b"
+url = "http://localhost:11434"
+# Lower = more focused. Keep it low for reliable tool use.
+temperature = 0.3
+# Context window in tokens. Bigger remembers more but uses more memory.
+num_ctx = 8192
+# How long Ollama keeps the model loaded after the last message.
+keep_alive = "30m"
+
+[brain.claude]
+# Model id. Prices per million tokens (input / output), November 2026:
+#   claude-opus-5-5    $4 / $20     (most capable for everyday work)
+#   claude-sonnet-5-5  $2 / $10     (faster, cheaper)
+#   claude-haiku-5-5   $0.10 / $0.50 (fastest, cheapest)
+# Type /usage in Dopinder to see what you've spent this session.
+model = "claude-opus-5-5"
+# How hard the model thinks before answering: "low", "medium", "high",
+# "xhigh" or "max". Higher is smarter but slower and costs more.
+effort = "medium"
+# Longest reply allowed, in tokens (thinking counts too).
+max_tokens = 16000
+# Name of the environment variable holding your API key (from
+# platform.claude.com). Never put the key itself in this file. Set it once with:
+#   setx ANTHROPIC_API_KEY "PASTE-YOUR-KEY-HERE"
+# replacing PASTE-YOUR-KEY-HERE with your real key (it starts with sk-ant-),
+# then open a new terminal.
+api_key_env = "ANTHROPIC_API_KEY"
+url = "https://api.anthropic.com"
+
+[safety]
+# Actions at this risk level or above need your y/n:
+#   "safe"      ask before everything
+#   "moderate"  ask before changing things (move/copy files, cancel reminders) and deleting
+#   "dangerous" only ask before things that can't be undone (deleting)
+confirm_at = "moderate"
+
+[tools]
+# Leave empty to enable every tool, or list the ones you want, e.g.
+# enabled = ["system_time", "open_app", "find_files", "web_search"]
+enabled = []
+# "duckduckgo" (free, no key) or "brave" (needs an API key from brave.com/search/api).
+search_provider = "duckduckgo"
+# Name of the environment variable holding the Brave key. Never put the key itself here.
+brave_api_key_env = "BRAVE_API_KEY"
+# Folders find_files searches. Empty = Desktop, Documents, Downloads, Pictures, Music, Videos.
+search_roots = []
+
+# Extra names for open_app. Use these when the Start menu name is different
+# from what you say. Backslashes must be doubled inside quotes.
+[tools.app_aliases]
+# "vs code" = "C:\\Users\\you\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+# "college" = "D:\\College"
+
+[storage]
+# Where notes, logs and the audit log are kept. Empty = %APPDATA%\Dopinder.
+data_dir = ""

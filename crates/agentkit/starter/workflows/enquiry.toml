@@ -1,0 +1,42 @@
+# A fixed process for each new enquiry. Fixed steps where the job is always
+# the same, an agent only where the job varies, a person before anything is
+# sent. Run it with:
+#   agentkit run enquiry message="NEET ki fees kitni hai? - Riya, 98xxxxxx10"
+
+description = "Classify a new enquiry, draft a reply, save the lead, get approval"
+
+inputs = [
+  { name = "message", description = "What the person wrote" },
+]
+
+output = "{{steps.reply}}"
+
+# 1. Pull out what kind of enquiry it is (one cheap JSON call).
+[[steps]]
+id = "classify"
+type = "extract"
+prompt = "Enquiry received:\n{{input.message}}"
+fields = { intent = "one of: admission, course_info, fees, timing, complaint, spam, other", name = "the person's name, or empty", phone = "their phone number, or empty" }
+
+# 2. Draft a reply (skipped for spam).
+[[steps]]
+id = "reply"
+type = "agent"
+agent = "desk"
+when = "{{steps.classify.intent}} != spam"
+prompt = "Draft a reply to this enquiry. Don't save anything; just write the reply.\n\n{{input.message}}"
+
+# 3. Every real enquiry becomes a lead the owner can call.
+[[steps]]
+id = "lead"
+type = "tool"
+tool = "save_record"
+when = "{{steps.classify.intent}} != spam"
+args = { collection = "leads", fields = { name = "{{steps.classify.name}}", phone = "{{steps.classify.phone}}", intent = "{{steps.classify.intent}}", message = "{{input.message}}" } }
+
+# 4. A person checks the reply before it goes out.
+[[steps]]
+id = "check_reply"
+type = "approval"
+when = "{{steps.classify.intent}} != spam"
+message = "Reply to {{steps.classify.name}} ({{steps.classify.intent}}):\n\n{{steps.reply}}"

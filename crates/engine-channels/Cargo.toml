@@ -1,0 +1,23 @@
+[package]
+name = "engine-channels"
+description = "Ways to reach engine-flow agents: HTTP API, demo chat page, Telegram"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+engine-core.workspace = true
+engine-flow.workspace = true
+async-trait.workspace = true
+chrono.workspace = true
+axum.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+tower.workspace = true

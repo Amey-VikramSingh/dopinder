@@ -1,0 +1,43 @@
+# Every day: one fresh beginner-friendly issue in each person's fields.
+description = "Find today's open-source issue to work on"
+
+output = "{{steps.find}}"
+
+[[steps]]
+id = "profile"
+type = "tool"
+tool = "read_records"
+args = { collection = "profile", last = 1 }
+
+[[steps]]
+id = "history"
+type = "tool"
+tool = "read_records"
+args = { collection = "oss", last = 30 }
+
+[[steps]]
+id = "find"
+type = "agent"
+agent = "coach"
+prompt = """
+Daily open-source check-in. Their profile:
+{{steps.profile}}
+
+Issues already suggested to them or worked on (newest last):
+{{steps.history}}
+
+If they have no profile yet, don't search: send one short message asking
+for their name, level, language and the fields they'd like to contribute
+to, and stop.
+
+Find the single best NEW issue for them today (never one already in the log): search with github_find_issues a few
+times across their fields and languages (try "good first
+issue", then "help wanted" if needed). Check each candidate with
+github_issue and skip any that's assigned or that someone asked to take.
+Save it with save_record (collection "oss", status "suggested").
+
+Then write the Telegram message: title and link; what the
+project does in one line; why it suits them; a 3-step plan to start (read the
+contributing guide, set up and reproduce, where in the code to look). End
+with: comment on the issue first to ask if you can take it. No code.
+"""

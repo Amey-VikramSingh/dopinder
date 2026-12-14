@@ -1,0 +1,46 @@
+# Every morning: LeetCode's own Daily Challenge (a new problem LeetCode posts
+# every day at 05:30 IST), sent to each person and added to their own log.
+description = "Send today's LeetCode Daily Challenge"
+
+output = "{{steps.send}}"
+
+[[steps]]
+id = "profile"
+type = "tool"
+tool = "read_records"
+args = { collection = "profile", last = 1 }
+
+[[steps]]
+id = "history"
+type = "tool"
+tool = "read_records"
+args = { collection = "practice", last = 40 }
+
+[[steps]]
+id = "send"
+type = "agent"
+agent = "coach"
+prompt = """
+Morning check-in. Get today's official LeetCode Daily Challenge with
+leetcode_daily.
+
+Their profile:
+{{steps.profile}}
+
+Their practice log (newest last):
+{{steps.history}}
+
+- Save the problem with save_record (collection "practice", status
+  "assigned", source "daily").
+- If its slug is already in the log, mention when and how it went, and
+  suggest solving it again faster.
+- If they have no profile yet, end by asking for it (name, level,
+  language, fields).
+- If LeetCode can't be reached, say so in one line and pick a problem with
+  leetcode_pick_problem instead (match their level, favour weak topics).
+
+Then write the Telegram message (use their name if known): "Today's LeetCode Daily
+Challenge", the
+title, difficulty, topics and link; a time target; and "send me your code
+when you're done, or ask for a hint". No hints or approach in this message.
+"""

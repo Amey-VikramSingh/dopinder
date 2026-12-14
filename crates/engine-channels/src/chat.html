@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat</title>
+<style>
+  :root { --bg:#f4f1ea; --card:#fffdf8; --ink:#1d1b16; --muted:#6f6a5f; --line:#e2dccf; --me:#1f5f4a; --accent:#c8553d; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 "Segoe UI", "Nirmala UI", system-ui, sans-serif; background:var(--bg); color:var(--ink);
+         display:flex; justify-content:center; min-height:100vh; }
+  main { width:100%; max-width:640px; display:flex; flex-direction:column; height:100vh; padding:16px; gap:12px; }
+  header { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  h1 { font-size:20px; margin:0; letter-spacing:-.01em; }
+  header p { margin:0; color:var(--muted); font-size:13px; flex-basis:100%; }
+  select, input, textarea, button { font:inherit; }
+  select { border:1px solid var(--line); background:var(--card); border-radius:8px; padding:4px 8px; }
+  #log { flex:1; overflow-y:auto; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px;
+         display:flex; flex-direction:column; gap:10px; }
+  .msg { max-width:85%; padding:9px 13px; border-radius:14px; white-space:pre-wrap; word-wrap:break-word; }
+  .me { align-self:flex-end; background:var(--me); color:#fff; border-bottom-right-radius:4px; }
+  .bot { align-self:flex-start; background:#efe9dc; border-bottom-left-radius:4px; }
+  .note { align-self:center; color:var(--muted); font-size:13px; }
+  .err { align-self:center; color:var(--accent); font-size:13px; }
+  form { display:flex; gap:8px; }
+  textarea { flex:1; resize:none; border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:var(--card); height:48px; }
+  button { border:0; border-radius:12px; padding:0 18px; background:var(--ink); color:#fff; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  details { font-size:13px; color:var(--muted); }
+  details input { width:100%; margin-top:6px; padding:6px 8px; border:1px solid var(--line); border-radius:8px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="title">Chat</h1>
+    <select id="agent" aria-label="Agent"></select>
+    <p id="about"></p>
+  </header>
+  <div id="log" aria-live="polite"></div>
+  <form id="form">
+    <textarea id="text" placeholder="Type a message… (Enter to send)" aria-label="Message"></textarea>
+    <button id="send">Send</button>
+  </form>
+  <details>
+    <summary>Access token</summary>
+    <input id="token" type="password" placeholder="Only needed if the server was started with a token">
+  </details>
+</main>
+<script>
+// Everything the server or model says is inserted with textContent, never as HTML.
+const $ = (id) => document.getElementById(id);
+let session = null;
+let agents = [];
+
+function add(kind, text) {
+  const div = document.createElement("div");
+  div.className = "msg " + kind;
+  if (kind === "note" || kind === "err") div.className = kind;
+  div.textContent = text;
+  $("log").appendChild(div);
+  $("log").scrollTop = $("log").scrollHeight;
+  return div;
+}
+
+function headers() {
+  const h = { "Content-Type": "application/json" };
+  const token = $("token").value.trim();
+  if (token) h["Authorization"] = "Bearer " + token;
+  return h;
+}
+
+async function load() {
+  const res = await fetch("api/project", { headers: headers() });
+  if (res.status === 401) { add("err", "This server needs an access token (below)."); return; }
+  const project = await res.json();
+  document.title = project.name;
+  $("title").textContent = project.name;
+  $("about").textContent = project.description || "";
+  agents = project.agents;
+  $("agent").replaceChildren(...agents.map((a) => {
+    const option = document.createElement("option");
+    option.value = a.name; option.textContent = a.name;
+    return option;
+  }));
+  describe();
+}
+
+function describe() {
+  session = null;
+  $("log").replaceChildren();
+  const agent = agents.find((a) => a.name === $("agent").value);
+  if (agent) add("note", agent.description || ("Talking to " + agent.name));
+}
+
+async function send(event) {
+  event.preventDefault();
+  const message = $("text").value.trim();
+  if (!message) return;
+  if (!agents.length) { await load(); if (!agents.length) return; }
+  add("me", message);
+  $("text").value = "";
+  $("send").disabled = true;
+  const waiting = add("note", "…");
+  try {
+    const res = await fetch("api/agents/" + encodeURIComponent($("agent").value) + "/chat", {
+      method: "POST", headers: headers(), body: JSON.stringify({ message, session_id: session }),
+    });
+    const data = await res.json();
+    waiting.remove();
+    if (!res.ok) { add("err", data.error || ("Error " + res.status)); return; }
+    session = data.session_id;
+    add("bot", data.reply);
+  } catch (err) {
+    waiting.remove();
+    add("err", "Could not reach the server.");
+  } finally {
+    $("send").disabled = false;
+    $("text").focus();
+  }
+}
+
+$("form").addEventListener("submit", send);
+$("text").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) send(e); });
+$("agent").addEventListener("change", describe);
+$("token").addEventListener("change", load);
+load();
+</script>
+</body>
+</html>

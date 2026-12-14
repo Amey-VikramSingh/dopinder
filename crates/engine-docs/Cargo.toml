@@ -1,0 +1,13 @@
+[package]
+name = "engine-docs"
+description = "Document output for the engine: Typst templates + JSON data -> PDF"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true

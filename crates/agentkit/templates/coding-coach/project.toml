@@ -1,0 +1,13 @@
+# A coding coach on Telegram: daily LeetCode practice and open-source
+# contributions, for anyone who messages the bot (each person has their own
+# logs). It coaches; it never solves problems or submits code for them.
+#
+# Run it with start-coach.bat (or: agentkit serve -p FOLDER --telegram coach).
+
+name = "Coding Coach"
+description = "Daily LeetCode practice with code reviews, and beginner-friendly open-source issues in your fields"
+
+# Code reviews are better with a stronger model. Comma = backup.
+#   free:  gemini:gemini-3.5-flash
+#   best:  claude:claude-sonnet-5-5   (needs ANTHROPIC_API_KEY, paid)
+brain = "gemini:gemini-3.5-flash,gemini:gemini-3.5-flash-lite"

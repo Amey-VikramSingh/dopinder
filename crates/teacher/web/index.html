@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice Paper Maker</title>
+<!--
+  Demo page for Product 1 (working name). One file, no external downloads.
+  Everything the model writes is inserted with textContent, never innerHTML,
+  so model text is always shown as text and can't change the page.
+-->
+<style>
+  :root {
+    --bg: #f6f5f2;
+    --card: #ffffff;
+    --text: #1d1d1b;
+    --muted: #6b6a66;
+    --line: #e3e1dc;
+    --accent: #2f5bd3;
+    --accent-text: #ffffff;
+    --good: #1f7a4d;
+    --good-bg: #e6f4ec;
+    --warn-bg: #fdf3e1;
+    --warn: #8a5a00;
+    --bad-bg: #fde8e8;
+    --bad: #9b1c1c;
+    --chip: #eef1fb;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151618;
+      --card: #1e2023;
+      --text: #ececea;
+      --muted: #9c9b97;
+      --line: #32353a;
+      --accent: #7b9cff;
+      --accent-text: #0e1220;
+      --good: #6fd39c;
+      --good-bg: #183224;
+      --warn-bg: #3a2e14;
+      --warn: #f0c46c;
+      --bad-bg: #3b1a1a;
+      --bad: #ff9c9c;
+      --chip: #262c3d;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.55 "Segoe UI", "Nirmala UI", system-ui, sans-serif;
+  }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 16px 64px; }
+  header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+  h1 { font-size: 26px; margin: 0; letter-spacing: -0.01em; }
+  .badge {
+    font-size: 12px; padding: 2px 8px; border-radius: 99px;
+    background: var(--chip); color: var(--accent); font-weight: 600;
+  }
+  .lead { color: var(--muted); margin: 0 0 22px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 20px;
+  }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  textarea, select {
+    width: 100%; font: inherit; color: var(--text); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+  }
+  textarea { min-height: 84px; resize: vertical; }
+  textarea:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 18px; }
+  .chip {
+    font: inherit; font-size: 14px; border: 0; cursor: pointer;
+    background: var(--chip); color: var(--text); padding: 5px 12px; border-radius: 99px;
+  }
+  .chip:hover { outline: 1px solid var(--accent); }
+  .row { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+  .row > div { flex: 1 1 260px; }
+  .row > div.narrow { flex: 0 1 170px; }
+  .set-pick { font: inherit; font-size: 14px; padding: 4px 8px; width: auto; margin-left: 8px; }
+  button.primary {
+    font: inherit; font-weight: 600; border: 0; cursor: pointer;
+    background: var(--accent); color: var(--accent-text);
+    padding: 11px 22px; border-radius: 10px; min-width: 150px;
+  }
+  button.primary:disabled { opacity: 0.55; cursor: progress; }
+  .status { margin-top: 16px; color: var(--muted); display: none; align-items: center; gap: 10px; }
+  .status.show { display: flex; }
+  .spinner {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 2px solid var(--line); border-top-color: var(--accent);
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .error {
+    display: none; margin-top: 16px; padding: 12px 14px; border-radius: 10px;
+    background: var(--bad-bg); color: var(--bad); white-space: pre-wrap;
+  }
+  .error.show { display: block; }
+  #result { display: none; margin-top: 22px; }
+  #result.show { display: block; }
+  .result-head h2 { margin: 0 0 2px; font-size: 22px; }
+  .meta { color: var(--muted); margin: 0 0 14px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .stat { background: var(--bg); border: 1px solid var(--line); border-radius: 99px; padding: 3px 12px; font-size: 14px; }
+  .notes { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; }
+  .notes ul { margin: 4px 0 0; padding-left: 20px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+  .actions a {
+    text-decoration: none; font-weight: 600; padding: 9px 16px; border-radius: 10px;
+    border: 1px solid var(--accent); color: var(--accent);
+  }
+  .actions a.solid { background: var(--accent); color: var(--accent-text); }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+  .tab {
+    font: inherit; background: none; border: 0; cursor: pointer; color: var(--muted);
+    padding: 8px 12px; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+  .toggle { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
+  ol.questions { padding-left: 0; margin: 0; list-style: none; counter-reset: q; }
+  ol.questions > li { counter-increment: q; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  ol.questions > li:last-child { border-bottom: 0; }
+  .qtext::before { content: counter(q) ". "; font-weight: 700; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; margin: 6px 0 0 20px; }
+  .option { padding: 2px 8px; border-radius: 6px; }
+  .show-answers .option.correct { background: var(--good-bg); color: var(--good); font-weight: 600; }
+  .why { display: none; margin: 6px 0 0 20px; font-size: 14px; color: var(--muted); }
+  .show-answers .why { display: block; }
+  iframe { width: 100%; height: 75vh; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  footer { margin-top: 28px; color: var(--muted); font-size: 13px; text-align: center; }
+  @media (max-width: 560px) {
+    .options { grid-template-columns: 1fr; }
+    h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Practice Paper Maker</h1>
+    <span class="badge">demo</span>
+  </header>
+  <p class="lead">Ask in Hindi, English or Hinglish. You get a question paper and an answer key as PDFs.</p>
+
+  <form id="form" class="card">
+    <label for="request">What paper do you need?</label>
+    <textarea id="request" placeholder="e.g. 10th Hindi, संधि, 10 MCQs, medium"></textarea>
+    <div class="chips" id="examples"></div>
+
+    <div class="row">
+      <div>
+        <label for="brain">Model</label>
+        <select id="brain"></select>
+      </div>
+      <div class="narrow">
+        <label for="sets">Sets</label>
+        <select id="sets">
+          <option value="1" selected>1 (single paper)</option>
+          <option value="2">2 (A, B)</option>
+          <option value="3">3 (A, B, C)</option>
+          <option value="4">4 (A, B, C, D)</option>
+        </select>
+      </div>
+      <button class="primary" id="go" type="submit">Make paper</button>
+    </div>
+
+    <div class="status" id="status" role="status">
+      <div class="spinner"></div>
+      <span id="status-text">Writing the paper…</span>
+    </div>
+    <div class="error" id="error" role="alert"></div>
+  </form>
+
+  <section id="result" class="card" aria-live="polite">
+    <div class="result-head">
+      <h2 id="r-title"></h2>
+      <p class="meta" id="r-meta"></p>
+    </div>
+    <div class="stats" id="r-stats"></div>
+    <div class="notes" id="r-notes" hidden>
+      <strong>Fixed automatically:</strong>
+      <ul id="r-notes-list"></ul>
+    </div>
+    <div class="actions" id="r-files"></div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-view="questions">Questions</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="pdf">PDF preview</button>
+      <select class="set-pick" id="r-set" aria-label="Which set to show" hidden></select>
+      <label class="toggle" id="toggle-wrap"><input type="checkbox" id="show-answers"> Show answers</label>
+    </div>
+    <div id="view-questions"><ol class="questions" id="r-questions"></ol></div>
+    <div id="view-pdf" hidden><iframe id="r-frame" title="Question paper preview"></iframe></div>
+  </section>
+
+  <footer>Runs on this computer only. Working name; the product will be renamed.</footer>
+</main>
+
+<script>
+  const EXAMPLES = [
+    "10th Hindi, संधि, 10 MCQs, medium",
+    "12th Physics, Ohm's law, 8 MCQs, hard",
+    "CTET Paper 1, Piaget की अवस्थाएँ, 10 प्रश्न",
+    "Class 8 Science, photosynthesis, 6 easy MCQs",
+  ];
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text; // always text, never HTML
+    return node;
+  };
+
+  // Example chips fill the box.
+  for (const example of EXAMPLES) {
+    const chip = el("button", "chip", example);
+    chip.type = "button";
+    chip.addEventListener("click", () => { $("request").value = example; $("request").focus(); });
+    $("examples").append(chip);
+  }
+
+  // Model menu: models without a saved key are shown but can't be picked.
+  fetch("/api/options").then((r) => r.json()).then((options) => {
+    for (const choice of options.brains) {
+      const option = el("option", "", choice.available ? choice.label : `${choice.label} (no key saved)`);
+      option.value = choice.spec;
+      option.disabled = !choice.available;
+      option.selected = choice.spec === options.default_brain;
+      $("brain").append(option);
+    }
+  }).catch(() => showError("Couldn't reach the server. Is it still running?"));
+
+  // Tabs.
+  for (const tab of document.querySelectorAll(".tab")) {
+    tab.addEventListener("click", () => {
+      for (const other of document.querySelectorAll(".tab")) other.setAttribute("aria-selected", other === tab);
+      const pdf = tab.dataset.view === "pdf";
+      $("view-pdf").hidden = !pdf;
+      $("view-questions").hidden = pdf;
+      $("toggle-wrap").style.visibility = pdf ? "hidden" : "visible";
+    });
+  }
+  $("show-answers").addEventListener("change", (event) => {
+    $("r-questions").classList.toggle("show-answers", event.target.checked);
+  });
+
+  function showError(message) {
+    $("error").textContent = message;
+    $("error").classList.add("show");
+  }
+
+  let timer = null;
+  function setBusy(busy, brainLabel) {
+    $("go").disabled = busy;
+    $("status").classList.toggle("show", busy);
+    clearInterval(timer);
+    if (!busy) return;
+    const started = Date.now();
+    const slow = brainLabel.startsWith("Local") ? " Local models can take several minutes on this PC." : "";
+    const tick = () => {
+      const seconds = Math.round((Date.now() - started) / 1000);
+      $("status-text").textContent = `Writing the paper… ${seconds}s.${slow}`;
+    };
+    tick();
+    timer = setInterval(tick, 1000);
+  }
+
+  $("form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const request = $("request").value.trim();
+    if (!request) { $("request").focus(); return; }
+    $("error").classList.remove("show");
+    const brainLabel = $("brain").selectedOptions[0]?.textContent || "";
+    setBusy(true, brainLabel);
+    try {
+      const response = await fetch("/api/papers", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ request, brain: $("brain").value, sets: Number($("sets").value) }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || `Server error ${response.status}`);
+      showResult(data);
+    } catch (err) {
+      showError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  });
+
+  const LETTERS = ["a", "b", "c", "d"];
+  function showResult(data) {
+    const paper = data.paper;
+    $("r-title").textContent = paper.title;
+    $("r-meta").textContent = [paper.class_or_exam, paper.subject, paper.topic].filter(Boolean).join(" · ");
+
+    $("r-stats").replaceChildren(
+      el("span", "stat", `${paper.questions.length} questions`),
+      el("span", "stat", `${Math.round(data.seconds)} s`),
+      el("span", "stat", data.brain),
+      el("span", "stat", `cost: ${data.cost}`),
+    );
+
+    $("r-notes").hidden = data.notes.length === 0;
+    $("r-notes-list").replaceChildren(...data.notes.map((note) => el("li", "", note)));
+
+    // One button per set's paper, then the shared answer key.
+    const link = (text, href, solid) => {
+      const a = el("a", solid ? "solid" : "", text);
+      a.href = href; a.target = "_blank"; a.rel = "noopener";
+      return a;
+    };
+    const setName = (set) => set.label ? `Set ${set.label}` : "Question paper";
+    $("r-files").replaceChildren(
+      ...data.sets.map((set) => link(`${setName(set)} (PDF)`, set.url, true)),
+      link(data.sets.length > 1 ? "Answer key, all sets (PDF)" : "Answer key (PDF)", data.answers_url, false),
+    );
+
+    // The set picker only appears when there's more than one set.
+    $("r-set").hidden = data.sets.length < 2;
+    $("r-set").replaceChildren(...data.sets.map((set, index) => {
+      const option = el("option", "", setName(set));
+      option.value = index;
+      return option;
+    }));
+    $("r-set").onchange = () => showSet(data.sets[Number($("r-set").value)]);
+    showSet(data.sets[0]);
+
+    $("result").classList.add("show");
+    $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function showSet(set) {
+    $("r-frame").src = set.url;
+    const items = set.questions.map((q) => {
+      const item = el("li");
+      item.append(el("div", "qtext", q.question));
+      const options = el("div", "options");
+      q.options.forEach((text, index) => {
+        const option = el("div", index === q.answer_index ? "option correct" : "option", `(${LETTERS[index]}) ${text}`);
+        options.append(option);
+      });
+      item.append(options, el("div", "why", q.explanation));
+      return item;
+    });
+    $("r-questions").replaceChildren(...items);
+  }
+</script>
+</body>
+</html>

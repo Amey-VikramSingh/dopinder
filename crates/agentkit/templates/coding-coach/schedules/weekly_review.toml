@@ -1,0 +1,5 @@
+description = "How the week went"
+workflow = "weekly_review"
+at = "20:00"
+days = ["sun"]
+per_user = true

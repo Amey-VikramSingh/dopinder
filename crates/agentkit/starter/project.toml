@@ -1,0 +1,12 @@
+# One client = one folder like this. Copy it, change the files, run
+# `agentkit check` to find mistakes, then `agentkit chat desk` to try it.
+
+name = "Bright Future Coaching"
+description = "Front desk for a coaching institute: answers enquiries and captures leads"
+
+# The model every agent uses unless it names its own. Comma = backup:
+# if the first is busy, the next is asked.
+#   free local (slow, weak):   ollama:qwen2.5:7b
+#   free hosted (needs key):   gemini:gemini-3.5-flash
+#   paid (best):               claude:claude-sonnet-5-5
+brain = "gemini:gemini-3.5-flash,gemini:gemini-3.5-flash-lite"

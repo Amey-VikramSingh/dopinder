@@ -1,0 +1,43 @@
+# Sunday evening: how the week went and next week's focus.
+description = "Weekly progress review"
+
+output = "{{steps.review}}"
+
+[[steps]]
+id = "profile"
+type = "tool"
+tool = "read_records"
+args = { collection = "profile", last = 1 }
+
+[[steps]]
+id = "practice"
+type = "tool"
+tool = "read_records"
+args = { collection = "practice", last = 100 }
+
+[[steps]]
+id = "oss"
+type = "tool"
+tool = "read_records"
+args = { collection = "oss", last = 30 }
+
+[[steps]]
+id = "review"
+type = "agent"
+agent = "coach"
+prompt = """
+Weekly review. Their profile:
+{{steps.profile}}
+
+Their practice log (newest last):
+{{steps.practice}}
+
+Open-source log (newest last):
+{{steps.oss}}
+
+Write a short Telegram message about the last 7 days only: problems solved
+vs assigned, by difficulty; topics that went well and weak topics (with the
+evidence); open-source progress; and next week's focus in 2-3 bullet
+points. Honest and encouraging, no fluff. If there's no activity, say so
+plainly and suggest one small step.
+"""

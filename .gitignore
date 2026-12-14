@@ -1,0 +1,10 @@
+/target
+*.log
+/dopinder.toml
+setup-log.txt
+test-output.txt
+rustup-out.txt
+rustup-err.txt
+/output
+/clients
+/personal

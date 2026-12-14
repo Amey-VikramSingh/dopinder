@@ -76,6 +76,8 @@ On a fresh Ubuntu server, one command sets it up (run it again to update):
 curl -fsSL https://raw.githubusercontent.com/Amey-VikramSingh/dopinder/master/deploy/oracle-setup.sh | bash
 ```
 
+The demo alone also runs on Render's free plan (`render.yaml`):
+[deploy to Render](https://render.com/deploy?repo=https://github.com/Amey-VikramSingh/dopinder).
 It also runs on Fly.io as is (`fly.toml`, or `deploy-fly.bat` on Windows).
 
 What was built when: [CHANGELOG.md](CHANGELOG.md).

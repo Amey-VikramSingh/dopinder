@@ -26,7 +26,7 @@ else
   echo "CODING_COACH_BOT_TOKEN is not set: the coach is off"
 fi
 
-agentkit serve -p desk --host 0.0.0.0 --port 8080 --public-chat &
+agentkit serve -p desk --host 0.0.0.0 --port "${PORT:-8080}" --public-chat &
 pids+=($!)
 
 wait -n "${pids[@]}"

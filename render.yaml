@@ -1,0 +1,14 @@
+# Render Blueprint: the public front-desk demo on a free web service.
+# (The free plan sleeps when idle, so the Telegram coach runs elsewhere.)
+services:
+  - type: web
+    name: dopinder
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: TZ
+        value: Asia/Kolkata

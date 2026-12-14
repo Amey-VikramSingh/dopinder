@@ -1,0 +1,7 @@
+target
+personal
+clients
+output
+.git
+*.bundle
+*.tar.gz

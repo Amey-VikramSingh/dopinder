@@ -1,6 +1,9 @@
 # Changelog
 
 ## 2026-12-14
+- Hosting on Fly.io: Dockerfile, `fly.toml`, a start script running the coach and a public front-desk demo on one machine.
+- `--public-chat`: anyone may chat; workflows, runs and approvals stay locked on a public server.
+- Usage numbers can be pushed from a server with a GitHub token (passed through git's environment, never shown).
 - Agents that serve many people: `per_user = true` gives every person their own data folder (profile, logs); shared agents keep one.
 - Schedules can run once per person and send each their own message.
 - `agentkit serve --publish-usage <repo>`: pushes user and solved-problem counts (counts only) to the `usage` branch every 6 hours, for the README badges.

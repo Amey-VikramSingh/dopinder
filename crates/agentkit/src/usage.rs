@@ -84,8 +84,52 @@ pub fn write_badges(dir: &Path, stats: UsageStats) -> Result<()> {
     Ok(())
 }
 
+/// A `git` command. On a server there is no saved GitHub login, so a
+/// `GITHUB_PUSH_TOKEN` (fine-grained, Contents: read and write, this repo
+/// only) is passed as an HTTP header through git's environment: it never
+/// appears in the command line, the remote URL, a file or an error message.
+fn git_command() -> Command {
+    let mut command = Command::new("git");
+    if let Ok(token) = std::env::var("GITHUB_PUSH_TOKEN")
+        && !token.trim().is_empty()
+    {
+        let credentials = base64(format!("x-access-token:{}", token.trim()).as_bytes());
+        command
+            .env("GIT_CONFIG_COUNT", "1")
+            .env("GIT_CONFIG_KEY_0", "http.https://github.com/.extraheader")
+            .env(
+                "GIT_CONFIG_VALUE_0",
+                format!("AUTHORIZATION: basic {credentials}"),
+            )
+            .env("GIT_TERMINAL_PROMPT", "0");
+    }
+    command
+}
+
+/// Standard base64 (for the Basic auth header).
+fn base64(bytes: &[u8]) -> String {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let b = [
+            chunk[0],
+            *chunk.get(1).unwrap_or(&0),
+            *chunk.get(2).unwrap_or(&0),
+        ];
+        let n = (u32::from(b[0]) << 16) | (u32::from(b[1]) << 8) | u32::from(b[2]);
+        for i in 0..4 {
+            if i <= chunk.len() {
+                out.push(TABLE[((n >> (18 - 6 * i)) & 63) as usize] as char);
+            } else {
+                out.push('=');
+            }
+        }
+    }
+    out
+}
+
 fn git(dir: &Path, args: &[&str]) -> Result<std::process::Output> {
-    Command::new("git")
+    git_command()
         .arg("-C")
         .arg(dir)
         .args(args)
@@ -111,7 +155,7 @@ pub fn publish(project: &Project, repo_url: &str, clone_dir: &Path) -> Result<(U
         if let Some(parent) = clone_dir.parent() {
             fs::create_dir_all(parent)?;
         }
-        let output = Command::new("git")
+        let output = git_command()
             .args([
                 "clone",
                 "--quiet",
@@ -127,7 +171,7 @@ pub fn publish(project: &Project, repo_url: &str, clone_dir: &Path) -> Result<(U
             // First time: no usage branch yet. Clone whatever is there and
             // start the branch with no files and no history of its own.
             let _ = fs::remove_dir_all(clone_dir);
-            let output = Command::new("git")
+            let output = git_command()
                 .args(["clone", "--quiet", repo_url])
                 .arg(clone_dir)
                 .output()
@@ -198,6 +242,15 @@ mod tests {
         let path = root.join(file);
         fs::create_dir_all(path.parent().unwrap()).unwrap();
         fs::write(path, text).unwrap();
+    }
+
+    #[test]
+    fn base64_matches_the_standard() {
+        assert_eq!(base64(b""), "");
+        assert_eq!(base64(b"f"), "Zg==");
+        assert_eq!(base64(b"fo"), "Zm8=");
+        assert_eq!(base64(b"foo"), "Zm9v");
+        assert_eq!(base64(b"x-access-token:abc"), "eC1hY2Nlc3MtdG9rZW46YWJj");
     }
 
     #[test]

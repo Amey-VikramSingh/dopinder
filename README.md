@@ -2,7 +2,9 @@
 
 [![coach users](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FAmey-VikramSingh%2Fdopinder%2Fusage%2Fusage%2Fcoach-users.json)](#agents-built-on-it)
 [![problems solved](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FAmey-VikramSingh%2Fdopinder%2Fusage%2Fusage%2Fproblems-solved.json)](#agents-built-on-it)
-![tests](https://img.shields.io/badge/tests-199%20passing-brightgreen)
+![tests](https://img.shields.io/badge/tests-203%20passing-brightgreen)
+
+**Live demo:** [dopinder-amey.fly.dev](https://dopinder-amey.fly.dev): chat with the coaching-institute front desk (demo data).
 
 A multi-agent engine in Rust, and the AI assistants built on it. Agents are
 defined in config files, call tools, remember context, follow guardrails and
@@ -30,7 +32,7 @@ page and Telegram.
 - **Workflows and automation:** config-defined steps (`extract` to JSON, `agent`, `tool`, `approval`, `template`) with `when` conditions; every run is saved after each step, so it can pause for a person and resume after a restart; `schedules/*.toml` run workflows daily or on chosen days, once for everyone or once per person.
 - **Channels:** REST API (chat, start workflows, list runs, approve), a demo chat page, and Telegram bots that answer and can message first.
 - **Usage numbers:** the running server counts users and solved problems (counts only, never names or chat ids) and pushes them to the `usage` branch every 6 hours; the badges at the top read them.
-- **Tests:** 199 automated tests, including end-to-end runs against fake LeetCode, GitHub and Telegram servers and a scripted model.
+- **Tests:** 203 automated tests, including end-to-end runs against fake LeetCode, GitHub and Telegram servers and a scripted model.
 
 ```
 crates/
@@ -59,6 +61,20 @@ cargo run -p agentkit -- new my-client          # front-desk starter
 cargo run -p agentkit -- chat desk -p my-client
 cargo run -p agentkit -- serve -p my-client --telegram desk
 cargo test --workspace
+```
+
+## Hosting
+
+It runs on one small [Fly.io](https://fly.io) machine (shared CPU, 256 MB, Mumbai) with a 1 GB volume:
+the coding coach (Telegram bot, daily schedules, usage numbers pushed to the `usage` branch) and the
+front-desk demo as a public chat page. On a public server, chat is open to anyone (with per-conversation
+limits) while workflows, runs and approvals are locked. See `Dockerfile`, `fly.toml` and `deploy/entrypoint.sh`.
+
+```
+fly launch --copy-config --no-deploy
+fly volumes create dopinder_data --size 1 --region bom
+fly secrets set GEMINI_API_KEY=... CODING_COACH_BOT_TOKEN=... GITHUB_PUSH_TOKEN=...
+fly deploy --ha=false
 ```
 
 What was built when: [CHANGELOG.md](CHANGELOG.md).

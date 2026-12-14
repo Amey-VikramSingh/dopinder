@@ -1,0 +1,31 @@
+# Fly.io: one small always-on machine with a 1 GB volume.
+# First time:  fly launch --copy-config --no-deploy   (pick a unique app name)
+#              fly volumes create dopinder_data --size 1 --region bom
+#              fly secrets set GEMINI_API_KEY=... CODING_COACH_BOT_TOKEN=... GITHUB_PUSH_TOKEN=...
+#              fly deploy --ha=false
+app = "dopinder-amey"
+primary_region = "bom"
+
+[env]
+  TZ = "Asia/Kolkata"
+  USAGE_REPO = "https://github.com/Amey-VikramSingh/dopinder.git"
+  GIT_AUTHOR_NAME = "Amey-VikramSingh"
+  GIT_AUTHOR_EMAIL = "ameyvikramsinghbisen@gmail.com"
+  GIT_COMMITTER_NAME = "Amey-VikramSingh"
+  GIT_COMMITTER_EMAIL = "ameyvikramsinghbisen@gmail.com"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # The Telegram bot and the schedules need the machine running all the time.
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+[[mounts]]
+  source = "dopinder_data"
+  destination = "/data"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

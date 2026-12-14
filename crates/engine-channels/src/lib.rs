@@ -18,6 +18,7 @@ pub mod scheduler;
 pub mod sessions;
 pub mod telegram;
 
+pub use http::ServeOptions;
 pub use scheduler::{Notifier, PrintNotifier, Scheduler};
 pub use sessions::{ChatError, ChatReply, SessionLimits, Sessions};
 pub use telegram::{TelegramConfig, TelegramNotifier};

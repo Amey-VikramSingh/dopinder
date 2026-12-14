@@ -56,6 +56,8 @@ OPTIONS
   --telegram-token-var NAME    serve: read the bot token from NAME instead
   --telegram-allowed-var NAME  serve: read the allowed chat ids from NAME instead
                    (default TELEGRAM_ALLOWED_CHATS; empty = anyone)
+  --public-chat    serve: anyone may chat (for a public demo page); workflows
+                   and approvals still need AGENTKIT_TOKEN, and are off without it
   --publish-usage URL  serve: every 6 hours, push user counts (counts only) to the
                    'usage' branch of this GitHub repo, for README badges
 
@@ -194,6 +196,7 @@ struct Args {
     telegram_allowed_var: String,
     template: String,
     publish_usage: Option<String>,
+    public_chat: bool,
 }
 
 impl Args {
@@ -212,6 +215,7 @@ impl Args {
             telegram_allowed_var: "TELEGRAM_ALLOWED_CHATS".to_string(),
             template: starter::DEFAULT_TEMPLATE.to_string(),
             publish_usage: None,
+            public_chat: false,
         };
         let mut raw = raw.into_iter();
         while let Some(word) = raw.next() {
@@ -238,6 +242,7 @@ impl Args {
                     args.telegram_allowed_var =
                         raw.next().context("--telegram-allowed-var needs a name")?;
                 }
+                "--public-chat" => args.public_chat = true,
                 "--publish-usage" => {
                     args.publish_usage = Some(
                         raw.next()
@@ -455,7 +460,7 @@ async fn serve(args: &Args) -> Result<()> {
         .parse()
         .with_context(|| format!("'{}' is not an IP address", args.host))?;
     let address = std::net::SocketAddr::new(host, args.port);
-    if !host.is_loopback() && token.is_none() {
+    if !host.is_loopback() && token.is_none() && !args.public_chat {
         bail!(
             "set AGENTKIT_TOKEN before listening beyond this computer \
              (otherwise anyone on the network could use the agents and run up the bill)"
@@ -503,6 +508,8 @@ async fn serve(args: &Args) -> Result<()> {
         "{}",
         if token.is_some() {
             "API calls need the AGENTKIT_TOKEN as a Bearer token".to_string()
+        } else if !host.is_loopback() {
+            "no AGENTKIT_TOKEN set: only chat is open (see below)".to_string()
         } else {
             "no AGENTKIT_TOKEN set, so only this computer can connect".to_string()
         }
@@ -579,7 +586,21 @@ async fn serve(args: &Args) -> Result<()> {
         None => None,
     };
 
-    let api = http::serve(sessions.clone(), address, token);
+    if args.public_chat {
+        println!(
+            "{}",
+            "public chat: anyone can chat; workflows and approvals need AGENTKIT_TOKEN (off without it)"
+                .yellow()
+        );
+    }
+    let api = http::serve_with(
+        sessions.clone(),
+        address,
+        engine_channels::ServeOptions {
+            token,
+            public_chat: args.public_chat,
+        },
+    );
     let bot = async move {
         match telegram_config {
             Some(config) => telegram::run(sessions, config).await,
